@@ -1,0 +1,189 @@
+\documentclass{article}
+
+\input{preamble.tex}
+
+\begin{document}
+
+\section*{Exercise 1.11(a)}
+
+\subsection*{Solution}
+
+The received bit is correct if and only if it is flipped an even number of times. \\
+
+Let $E_i$ be the event that the transmitted bit is flipped $i$ times. \\
+
+We will analyze the probability of event $E_i$. Choose which of the $i$ relays will flip the bit. There are $\binom{n}{i}$ ways to do this. The probability that all of the 
+$i$ relays flip the bit is $p^i$ and the probability the other $n - i$ relays do not flip the bit is $(1 - p)^{n - i}$. Therefore,
+\begin{align*}
+    \pr\left(E_i\right) = \binom{n}{i} p^i (1 - p)^{n - i}
+\end{align*}
+
+The probability that the received bit is correct is 
+\begin{align*}
+    \pr\left(\bigcup\limits_{k=0}^{\lfloor n / 2 \rfloor} E_{2k}\right) 
+    &= \sum_{k=0}^{\lfloor n / 2 \rfloor} \pr(E_{2k}) \\
+    &= \sum_{k=0}^{\lfloor n / 2 \rfloor} \binom{n}{2k} p^{2k} (1 - p)^{n - 2k}
+\end{align*}
+
+\section*{Exercise 1.11(b)}
+
+\subsection*{Solution}
+
+The proof is algebraic.
+
+\begin{proof}
+    Take some relay biases $q_1, q_2 \in [-1, 1]$. We aim to show that the probability the transmitted bit is incorrect after sending it through a relay with bias $q_1$ and
+    then a relay with bias $q_2$ is the same as sending it through a relay with bias $q_1 q_2$. \\
+
+    Let $E_1$ be the event that the first relay flips the bit and let $E_2$ be the event that the second relay flips the bit. The probability that the transmitted bit is
+    incorrect is 
+    \begin{align*}
+        \pr((E_1 \cap \overline{E_2}) \cup (\overline{E_1} \cap E_2)) 
+        &= \pr(E_1 \cap \overline{E_2}) + \pr(\overline{E_1} \cap E_2) \\
+        &= \pr(E_1) \pr(\overline{E_2}) + \pr(\overline{E_1}) \pr(E_2) \\
+        &= \frac{1 - q_1}{2} \left(1 - \frac{1 - q_2}{2}\right) + \left(1 - \frac{1 - q_1}{2}\right) \frac{1 - q_2}{2} \\
+        &= \frac{1 - q_1}{2} \cdot \frac{1 + q_2}{2} + \frac{1 + q_1}{2} \cdot \frac{1 - q_2}{2} \\
+        &= \frac{(1 - q_1)(1 + q_2)}{4} + \frac{(1 + q_1)(1 - q_2)}{4} \\
+        &= \frac{2 - 2 q_1 q_2}{4} \\
+        &= \frac{1 - q_1 q_2}{2} \\
+    \end{align*}
+
+    which is the probability that a relay with bias $q_1 q_2$ flips the bit.
+\end{proof}
+
+\section*{Exercise 1.11(c)}
+
+\subsection*{Solution}
+
+A relay with probability $p$ of flipping the transmitted bit is equivalent to a relay with bias $1 - 2p$. We can compute the probability of receiving the correct bit by 
+converting the relays to relays with a bias, and then using part (b) to convert then into a single relay with a bias.
+
+\begin{proof}
+    Since relays with probability $p$ are equivalent to relays with bias $1 - 2p$, the probability the correct bit is received is the probability that the bit is correct
+    after transmission through $n$ relays with bias $1 - 2p$. By part (b), this is that same as the probability the correct bit is received after transmission through a 
+    single relay with bias $(1 - 2p)^{n}$. By definition, the probability that this single relay does not flip the bit is 
+    \begin{align*}
+        1 - \frac{1 - (1 - 2p)^n}{2} = \frac{1 + (1 - 2p)^n}{2}
+    \end{align*}
+    as desired.
+\end{proof}
+
+\section*{Exercise 1.18}
+
+\subsection*{Solution}
+
+Since
+\begin{align*}
+    F((x + y) \bmod n) = (F(x) + F(y)) \bmod n  
+\end{align*}
+we can compute $F(z)$ by randomly sampling $x, y \in [n]$ such that $(x + y) \bmod n = z \bmod n$. \\
+
+The procedure works as follows:
+\begin{enumerate}
+    \item Sample $x \in [n]$ uniformly at random.
+    \item Set $y = (z - x) \bmod n$.
+    \item Output $(F(x) + F(y)) \bmod n$.
+\end{enumerate}
+
+If $F(x)$ and $F(y)$ are unaltered by the adversary, the procedure outputs $F(z)$ since
+\begin{align*}
+    (F(x) + F(y)) \bmod n
+    &= F((x + y) \bmod n) \\
+    &= F((x + (z - x) \bmod n) \bmod n) \\
+    &= F((x + z - x) \bmod n) \\
+    &= F(z)
+\end{align*}
+
+Now, we must show that the procedure outputs $F(z)$ with reasonable probability in the presence of the adversary. \\
+
+There are exactly $n$ possible choices of $(x, y)$ pairs each occurring with probability $\frac{1}{n}$. All values of $x$ and all values of $y$ are distinct. Each of the 
+$\frac{n}{5}$ altered values appears exactly once among the $n$ possible values of $x$ and exactly once among the $n$ possible values of $y$. Thus, at most 
+$\frac{2n}{5}$ pairs contain an altered value $x$ or $y$. Therefore, the probability of success is at least $\frac{3}{5}$. \\
+
+If we are allowed to run the procedure three times, we can try to boost the probability of success by (1) sampling from the three results uniformly at random or (2) taking 
+the majority element. Let $E_x$ be the event that we get $x$ correct results from the three runs of the procedure. Since the probability of any given run yielding a correct 
+result is at least $\frac{3}{5}$, we know that
+\begin{align*}
+    \pr(E_x) \geq \binom{3}{x} \left(\frac{3}{5} \right)^x \left( 1 - \frac{3}{5} \right)^{3 - x}
+\end{align*}
+
+If we sample from the three results uniformly at random, the probability of success is at least
+\begin{align*}
+    \pr(E_3) + \frac{2}{3}\pr(E_2) + \frac{1}{3} \pr(E_1) &= \frac{3}{5}
+\end{align*}
+which is no better than a single run. \\
+
+If we choose the majority element, then the probability of success is at least
+\begin{align*}
+    \pr(E_3) + \pr(E_2) &= 0.648
+\end{align*}
+which is better than a single run ($0.648 > 0.6 = \frac{3}{5}$).
+
+\section*{Exercise 1.24}
+
+\subsection*{Solution}
+
+The main idea is the same as computing a $2$-way minimum cut set. The size of a minimum $r$-way cut set must be small, and it is preserved under edge contractions outside the cut set, so we can sample and 
+contract edges uniformly at random until only $r$ vertices remain. \\
+
+Let $G = (V, E)$ be some graph and let $C \subseteq E$ be some minimum $r$-way cut set. Let $k$ be the number of edges in the minimum cut set, i.e. $k = |C|$. \\
+
+Let $Z$ be the set of vertices that are incident to any edge in the minimum cut set $C$, and let $W = E - Z$ be the set of vertices that are not incident to any edge $C$. We argue that the vertices in $W$ have 
+high degree, so we can bound the probability that we randomly choose an edge in $C$ when contracting vertices. \\
+
+We know that  
+\begin{align*}
+    \sum\limits_{z \in Z} \deg(z) \geq 2k
+\end{align*}
+since there are $k$ edges in the minimum cut set. \\
+
+Moreover, there is some vertex $z' \in Z$ such that
+\begin{align*}
+    \deg(z') \geq \frac{2k}{r}
+\end{align*} 
+because otherwise $\sum\limits_{z \in Z} \deg(z) < \sum\limits_{z \in Z} \frac{2k}{r} = 2k$ which is impossible. \\
+
+Therefore, for each $w \in W$, we must have that 
+\begin{align*}
+    \deg(w) \geq \frac{2k}{r}
+\end{align*}
+because otherwise we could cut the edges of $z'$ instead of $w$ and achieve a smaller cut set than $C$ which is impossible. \\
+
+We will lower bound the probability of never selecting an edge in $C$ for contraction. Let $E_i$ be the event that the $i$-th contracted edge is not in $C$, and let 
+$F_i = \bigcap_{j = 1}^{i} E_j$ be the event that the minimum cut is preserved after $i$ iterations. We wish to lower bound $\pr(F_{n - r})$. \\
+
+We have that
+\begin{align*}
+    \pr(F_{n - r})
+    &= \pr\left( \bigcap_{j = 1}^{n - r} E_j \right) \\
+    &= \pr\left( E_1 \right) \pr\left( E_2 | E_1 \right) \cdots \pr\left( E_{n - r} | \bigcap_{j = 1}^{n - r - 1} E_j \right) \\
+    &= \pr\left( E_1 | F_0 \right) \pr\left( E_2 | F_1 \right) \cdots \pr\left( E_{n - r} | F_{n - r - 1} \right)
+\end{align*}
+so we just need to lower bound $\pr(E_i | F_{i - 1})$. \\ 
+
+Since the $i - 1$ previous contractions were edges not in $C$, all edges in $C$ remain in the contracted graph. There are exactly $n - i$ vertices in the graph.
+The $n - i - r$ vertices that are not incident to $C$ have degree at least $\frac{2k}{r}$. Thus, there are at least $(n - i - r) \cdot \frac{k}{r}$ edges remaining that are not in $C$. There are exactly $k$
+remaining that are in $C$. Then, the total number of remaining edges must be at least $(n - i - r) \cdot \frac{k}{r} + k$. Therefore, the probability of choosing an edge not in $C$ is at least
+\begin{align*}
+    \pr(E_i | F_{i - 1}) 
+    &\geq \frac{(n - i - r) \cdot \frac{k}{r}}{(n - i - r) \cdot \frac{k}{r} + k} \\
+    &= \frac{\frac{nk}{r} - \frac{ik}{r} - k}{\frac{nk}{r} - \frac{ik}{r}} \\
+    &= \frac{\frac{nk}{r} - \frac{ik}{r} - k}{\frac{nk - ik}{r}} \\
+    &= \frac{nk - ik - rk}{nk - ik} \\
+    &= \frac{n - i - r}{n - i}
+\end{align*}
+
+Combining the previous results, we have that the probability of computing a minimum cut is at least
+\begin{align*}
+    \pr(F_{n - r})
+    \geq \prod\limits_{i=1}^{n - r} \frac{n - i - r}{n - i}
+    = \frac{\prod\limits_{i=1}^{n - r} (n - i - r)}{\prod\limits_{i=1}^{n - r} (n - i)}
+    = \frac{(n - r)!}{n!/r!}
+    = \frac{r! (n - r)!}{n!}
+    = \frac{1}{\binom{n}{r}}
+\end{align*}
+as desired.
+
+
+
+\end{document}
