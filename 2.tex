@@ -1,0 +1,104 @@
+\documentclass{article}
+
+\input{preamble.tex}
+
+\begin{document}
+
+\section*{Exercise 1.17}
+
+\subsection*{Solution}
+
+Suppose we knew the size of the $(i-1)$-th generation. Then, we could compute the expected size of the $i$-th generation. Let $y_{i}$ be the size of the 
+$i$-th generation. Let $Z_k$ be the number of children spawned by the $k$-th process in the $i$-th generation for $1 \leq k \leq y_i$. Each $Z_k$ is an 
+independent random variable that takes value $2$ with probability $p$ and $0$ with probability $1 - p$. We compute the expected size of the $i$-th generation 
+under the assumption that the $(i-1)$-th generation had $y_{i-1}$ members.
+\begin{align*}
+    E[Y_i \mid Y_{i-1} = y_{i - 1}] &= \sum\limits_{j \geq 0} j P(Y_i = j \mid Y_{i-1} = y_{i - 1}) \\
+    &= \sum\limits_{j \geq 0} j P\left(\sum\limits_{1 \leq k \leq y_{i - 1}} Z_{k} = j \mid Y_{i-1} = y_{i - 1}\right) \\
+    &= \sum\limits_{j \geq 0} j P\left(\sum\limits_{1 \leq k \leq y_{i - 1}} Z_{k} = j\right) \\
+    &= \sum\limits_{j \geq 0} j P\left(\sum\limits_{1 \leq k \leq y_{i - 1}} Z_{k} = j\right) \\
+    &= E\left[\sum\limits_{1 \leq k \leq y_{i - 1}} Z_{k}\right] \\
+    &= \sum\limits_{1 \leq k \leq y_{i - 1}} E[Z_{k}] \\
+    &= \sum\limits_{1 \leq k \leq y_{i - 1}} 2p \\
+    &= 2py_{i-1}
+\end{align*}
+
+By taking the expectation of the possible values of $y_i$, we find a recursive formula for $E[Y_i]$ in terms of $E[Y_{i - 1}]$.
+\begin{align*}
+    E[Y_i] = E[E[Y_i \mid Y_{i - 1}]] = E[2pY_{i - 1}] = 2pE[Y_{i - 1}]
+\end{align*}
+
+Since there is one initial process, $E[Y_0] = 1$. Solving the recurrence yields 
+\begin{align*}
+    E[Y_i] = (2p)^{i}
+\end{align*}
+so the expected total processes is 
+\begin{align*}
+    E[Y] = E\left[ \sum\limits_{i \geq 0} Y_i \right] = \sum\limits_{i \geq 0} E[Y_i] = \sum\limits_{i \geq 0} (2p)^{i}
+\end{align*}
+which converges to $\frac{1}{1 - 2p}$ for $0 \leq p < \frac{1}{4}$.
+
+\section*{Exercise 1.18}
+
+\subsection*{Solution}
+
+Let $A_n$ be the input on the $n$-th iteration of the algorithm for $n \geq 1$. Let $X_n$ be the item stored in memory after the $n$-th iteration. We wish to
+show that $P(X_n = A_k) = \frac{1}{n}$ for $1 \leq k \leq n$. The algorithm can only have $A_k$ stored in memory on the $n$-th iteration if it stored $A_k$
+on the $k$-th iteration and performed no stores on subsequent iterations. By applying the definition of conditional probability, we have that
+\begin{align*}
+    P(X_n = A_k) &= P(X_n = A_k | X_{n - 1} = A_k) P(X_{n - 1} = A_{k}) \\
+    &= P(X_{k} = A_{k}) \prod_{j = k + 1}^{n} P(X_j = A_k | X_{j - 1} = A_k) \\
+    &= \frac{1}{k} \prod_{j = k + 1}^{n} \left(1 - \frac{1}{j} \right) \\
+    &= \frac{1}{k} \prod_{j = k + 1}^{n} \left(\frac{j - 1}{j} \right) \\
+    &= \frac{1}{k} \frac{ \prod_{j = k + 1}^{n} (j - 1)}{\prod_{j = k + 1}^{n} j} \\
+    &= \frac{1}{k} \frac{ (n - 1)! / (k - 1)!}{n! / k!} \\
+    &= \frac{1}{k} \frac{k}{n} \\
+    &= \frac{1}{n}
+\end{align*}
+as desired.
+
+\section*{Exercise 1.23}
+
+\subsection*{Solution}
+
+Without loss of generality, assume that the input array contains a permutation of $1, 2 \ldots, n$ selected uniformly at random. This is equivalent to an input 
+array containing a permutation of $n$ unique numbers selected uniformly at random, and has the advantage of simpler notation. \\
+
+Let $A_i$ be the $i$-th element of the input array for $1 \leq i \leq n$. Notice that insertion sort swaps $A_i$ exactly once with each $A_j > A_i$ where 
+$1 \leq j < i$. Let $X_{ij} = 1$ if and only if $A_i > A_j$ for $1 \leq i < j \leq n$. Let $X$ be the number of swaps performed on input array $A$. We know that
+\begin{align*}
+    E[X] &= E\left[ \sum\limits_{j = 1}^n \sum\limits_{i = 1}^{j - 1} X_{ij} \right] \\
+    &= \sum\limits_{j = 1}^n \sum\limits_{i = 1}^{j - 1} E\left[ X_{ij} \right]
+\end{align*}
+
+Now we only need to compute $E\left[ X_{ij} \right]$. Applying the law of total probability, we have
+\begin{align*}
+    E\left[ X_{ij} \right] &= P(A_i > A_j) \\ 
+    &= \sum\limits_{k=1}^{n} P(A_i > A_j \mid A_i = k) P(A_i = k) \\
+    &= \sum\limits_{k=1}^{n} P(k > A_j \mid A_j \neq k) P(A_i = k) \\
+    &= \sum\limits_{k=1}^{n} P(k > A_j \mid A_j \neq k) P(A_i = k) \\
+    &= \sum\limits_{k=1}^{n} \frac{P(k > A_j \land A_j \neq k)}{P(A_j \neq k)} P(A_i = k) \\
+    &= \sum\limits_{k=1}^{n} \frac{k - 1}{n - 1} \frac{1}{n} \\
+    &= \frac{1}{n(n - 1)} \sum\limits_{k=1}^{n - 1} k \\
+    &= \frac{1}{n(n - 1)} \frac{n(n-1)}{2} \\
+    &= \frac{1}{2}
+\end{align*}
+
+Plugging back in, we have
+\begin{align*}
+    E[X] &= \sum\limits_{j = 1}^n \sum\limits_{i = 1}^{j - 1} E\left[ X_{ij} \right] \\
+    &= \sum\limits_{j = 1}^n \sum\limits_{i = 1}^{j - 1} \frac{1}{2} \\
+    &= \frac{n(n - 1)}{4} \\
+\end{align*}
+
+\section*{Exercise 1.26}
+
+\subsection*{Solution}
+
+
+
+\section*{Exercise 1.32}
+
+\subsection*{Solution}
+
+\end{document}
